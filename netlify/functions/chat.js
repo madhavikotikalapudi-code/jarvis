@@ -8,6 +8,14 @@ const MAX_MESSAGES = 20;
 const MAX_CHARS = 4000;
 
 exports.handler = async (event) => {
+  // Visiting the function address in a browser shows a safe status check (never the key itself).
+  if (event.httpMethod === "GET") {
+    return reply(200, {
+      status: "chat function is running",
+      keySeen: !!(process.env.OPENROUTER_API_KEY || "").trim(),
+      model: MODEL,
+    });
+  }
   if (event.httpMethod !== "POST") return reply(405, { error: "Method not allowed." });
 
   let body;
