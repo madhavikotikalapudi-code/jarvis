@@ -1,7 +1,9 @@
-// Netlify Function: keeps your API key on the server and talks to Claude.
-// Set ANTHROPIC_API_KEY in Netlify > Site configuration > Environment variables.
+// Netlify Function (OpenRouter version). Keeps your key on the server.
+// Netlify > Site configuration > Environment variables:
+//   OPENROUTER_API_KEY = your OpenRouter key   (required)
+//   OPENROUTER_MODEL   = a model id from openrouter.ai/models (optional)
 
-const MODEL = "claude-sonnet-5-5";
+const MODEL = process.env.OPENROUTER_MODEL || "openrouter/auto";
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 4000;
 
@@ -15,34 +17,38 @@ exports.handler = async (event) => {
   messages = messages
     .filter(m => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
     .map(m => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
-
-  // The API needs the conversation to start with, and end on, a user message.
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return reply(400, { error: "Please send a message." });
   }
 
   const system =
-    "You are JARVIS, a sharp, calm, slightly witty AI assistant built by Jay Surya Nandan, powered by Claude from Anthropic. " +
+    "You are JARVIS, a sharp, calm, slightly witty AI assistant built by Jay Surya Nandan. " +
     "Be concise by default; go deeper when the question is hard, and reason clearly step by step when it helps. " +
     "Use short paragraphs, and code blocks for code. " +
     "You can't browse the web or see live data (news, weather, prices), so say so rather than guess. " +
     "Today is " + new Date().toDateString() + ".";
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
+        "authorization": "Bearer " + process.env.OPENROUTER_API_KEY,
       },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system, messages }),
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1000,
+        messages: [{ role: "system", content: system }, ...messages],
+      }),
     });
     const data = await r.json();
-    if (!r.ok) return reply(502, { error: "The AI service returned an error." });
-    const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
-    return reply(200, { text });
+    if (!r.ok) {
+      const why = (data && data.error && data.error.message) || "The AI service returned an error.";
+      return reply(502, { error: why });
+    }
+    const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    return reply(200, { text: text || "(no reply)" });
   } catch {
     return reply(500, { error: "Server error. Please try again." });
   }
