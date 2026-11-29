@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JARVIS</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root{color-scheme:dark;--bg:#000;--glass:#0b1117;--line:#17303f;--cyan:#3de6ff;--dim:#6a8896;--ink:#e6f7fc}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(800px 500px at 50% 30%,#06232e 0%,#000 70%),#000;color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.by{text-align:center;font-size:.62rem;letter-spacing:.35em;color:var(--dim);padding:16px 0 0}
+#tools{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px}
+.ic{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:6px 10px;font-size:.75rem;cursor:pointer}
+.ic.on{color:var(--cyan);border-color:var(--cyan)}
+select.ic{max-width:150px;background:#000;color:var(--dim)}
+#hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:.4s}
+body.chat #hero{flex:0;padding:6px 0;gap:0}
+.orb{width:96px;height:96px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 40px #3de6ff88,inset 0 0 30px #3de6ff44;position:relative;animation:p 3.5s ease-in-out infinite;transition:.4s}
+.orb::before,.orb::after{content:"";position:absolute;border-radius:50%}
+.orb::before{inset:-14px;border:1px dashed #3de6ff55;animation:s 14s linear infinite}
+.orb::after{inset:28px;background:radial-gradient(circle,#c8faff,var(--cyan) 60%);box-shadow:0 0 24px var(--cyan)}
+body.chat .orb{width:34px;height:34px}
+body.chat .orb::before{inset:-6px}body.chat .orb::after{inset:9px}
+body.busy .orb{animation-duration:.7s}
+@keyframes p{50%{box-shadow:0 0 70px #3de6ffcc,inset 0 0 40px #3de6ff77}}
+@keyframes s{to{transform:rotate(360deg)}}
+h1{margin:14px 0 0;font-size:2.2rem;letter-spacing:.5em;padding-left:.5em;font-weight:300}
+body.chat h1{font-size:1rem;margin:6px 0 0}
+#st{font-size:.7rem;letter-spacing:.3em;color:var(--cyan)}
+#hi{color:var(--dim);margin-top:8px}
+body.chat #hi{display:none}
+#sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin-top:18px;padding:0 14px}
+body.chat #sugg{display:none}
+#sugg button{background:var(--glass);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.82rem}
+#sugg button:hover{border-color:var(--cyan)}
+#log{flex:1;overflow-y:auto;width:100%;max-width:780px;margin:0 auto;padding:8px 16px;display:none;flex-direction:column;gap:12px}
+body.chat #log{display:flex}
+.m{max-width:88%;padding:11px 15px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:#0e2b3a}
+.m.a{align-self:flex-start;background:var(--glass)}
+.m pre{background:#02070b;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;margin:8px 0;font:13px/1.45 ui-monospace,Consolas,monospace}
+form{display:flex;gap:8px;align-items:flex-end;width:100%;max-width:780px;margin:0 auto;padding:10px 14px 16px}
+.pill{flex:1;display:flex;align-items:flex-end;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:6px 8px}
+.pill:focus-within{border-color:var(--cyan);box-shadow:0 0 18px #3de6ff33}
+textarea{flex:1;resize:none;max-height:130px;background:none;border:0;outline:0;color:var(--ink);font:inherit;padding:8px 6px}
+.pill button{width:38px;height:38px;border-radius:50%;border:0;background:none;color:var(--cyan);font-size:1.1rem;cursor:pointer}
+#send{background:var(--cyan)!important;color:#00131a!important;font-weight:700}
+#mic.rec{background:#ff3b5c;color:#fff}
+.dots span{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--cyan);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.2;transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<div class="by">MADE BY JAY SURYA NANDAN</div>
+<div id="tools"><select class="ic" id="vsel" title="Choose JARVIS’s voice"></select><button class="ic" id="voice">🔊 Voice</button><button class="ic" id="clear">New chat</button></div>
+
+<div id="hero">
+  <div class="orb"></div>
+  <h1>JARVIS</h1>
+  <div id="st">READY • ONLINE</div>
+  <div id="hi">Systems online. Ask me something difficult.</div>
+  <div id="sugg"></div>
+</div>
+<div id="log"></div>
+
+<form id="f">
+  <div class="pill">
+    <button type="button" id="mic" title="Speak">🎙</button>
+    <textarea id="inp" rows="1" placeholder="Ask JARVIS anything…"></textarea>
+    <button id="send" title="Send">↑</button>
+  </div>
+</form>
+
+<script>
+const PERSONA = "You are JARVIS, a sharp, calm, slightly witty AI assistant built by Jay Surya Nandan, powered by Claude from Anthropic. Be concise by default; go deeper on hard questions and reason step by step when it helps. Use short paragraphs and code blocks for code. You can’t browse the web or see live data, so say so rather than guess.";
+const $ = id => document.getElementById(id);
+const log = $("log"), inp = $("inp"), st = $("st");
+let hist = [], voiceOn = false, busy = false, sampleApi = null, dict = null;
+try { hist = JSON.parse(localStorage.getItem("jarvis_hist") || "[]"); } catch (e) {}
+const save = () => { try { localStorage.setItem("jarvis_hist", JSON.stringify(hist.slice(-30))); } catch (e) {} };
+
+// Inside Claude the page uses Claude directly; on Netlify it calls your /.netlify/functions/chat function.
+const ready = (async () => { if (!window.claude) return; try { sampleApi = await window.claude.use("sample"); } catch (e) {} try { dict = await window.claude.use("dictation"); } catch (e) {} })();
+
+async function ask(msgs, onText) {
+  await ready;
+  if (sampleApi) {
+    const input = msgs.map((m, i) => i === 0 ? { role: m.role, content: PERSONA + "\n\n" + m.content } : m);
+    return (await sampleApi(input, { cache: false, onText: ({ text }) => onText(text) })).text;
+  }
+  if (window.claude) throw new Error("Claude access isn’t available in this view");
+  const r = await fetch("/.netlify/functions/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: msgs }) });
+  const d = await r.json();
+  if (!d.text) throw new Error(d.error || "failed");
+  return d.text;
+}
+
+function fill(el, text) {
+  el.textContent = "";
+  text.split("```").forEach((part, i) => {
+    if (i % 2) { const pre = document.createElement("pre"); pre.textContent = part.replace(/^[\w+-]*\n/, ""); el.appendChild(pre); }
+    else if (part) el.appendChild(document.createTextNode(part.replace(/^\n+|\n+$/g, "")));
+  });
+}
+function bubble(role, text) {
+  document.body.classList.add("chat");
+  const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
+  if (text) fill(d, text);
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+["Explain quantum computing simply", "Help me plan my week", "Write a Python function to sort a list", "Give me a startup idea"]
+  .forEach(t => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => send(t); $("sugg").appendChild(b); });
+hist.forEach(m => bubble(m.role, m.content));
+
+async function send(text) {
+  text = (text || inp.value).trim();
+  if (!text || busy) return;
+  busy = true; inp.value = ""; inp.style.height = "auto";
+  document.body.classList.add("busy"); st.textContent = "THINKING…";
+  hist.push({ role: "user", content: text }); bubble("user", text);
+  const wait = bubble("assistant", ""); wait.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  let reply;
+  try {
+    reply = await ask(hist.slice(-20), t => { fill(wait, t); log.scrollTop = log.scrollHeight; });
+    hist.push({ role: "assistant", content: reply }); save();
+  } catch (e) {
+    reply = (e && e.code === "not_granted") ? "Permission was declined, so I can’t answer." : "I couldn’t reach my AI core. Details: " + ((e && (e.message || e.code)) || "unknown error");
+    hist.pop();
+  }
+  fill(wait, reply); log.scrollTop = log.scrollHeight;
+  if (voiceOn) speak(reply);
+  busy = false; document.body.classList.remove("busy"); st.textContent = "READY • ONLINE";
+}
+
+$("f").onsubmit = e => { e.preventDefault(); send(); };
+inp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+inp.oninput = () => { inp.style.height = "auto"; inp.style.height = Math.min(inp.scrollHeight, 130) + "px"; };
+$("clear").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} hist = []; save(); log.textContent = ""; document.body.classList.remove("chat"); };
+
+let voices = [], voiceName = "";
+try { voiceName = localStorage.getItem("jarvis_voice") || ""; } catch (e) {}
+function pickDefault() {
+  for (const p of ["Daniel", "Google UK English Male", "Arthur", "Oliver", "Alex"]) { const v = voices.find(x => x.name.includes(p)); if (v) return v.name; }
+  const gb = voices.find(x => /en-GB/i.test(x.lang)); return (gb || voices[0] || {}).name || "";
+}
+function loadVoices() {
+  if (!("speechSynthesis" in window)) { $("vsel").style.display = "none"; return; }
+  voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  if (!voices.length) return;
+  const sel = $("vsel"); sel.textContent = "";
+  voices.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+  if (!voices.some(v => v.name === voiceName)) voiceName = pickDefault();
+  sel.value = voiceName;
+}
+$("vsel").onchange = e => { voiceName = e.target.value; try { localStorage.setItem("jarvis_voice", voiceName); } catch (x) {} speak("Systems online. How does this sound?"); };
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } else $("vsel").style.display = "none";
+function speak(t) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g, " code block ").slice(0, 800));
+  const v = voices.find(x => x.name === voiceName); if (v) { u.voice = v; u.lang = v.lang; }
+  u.pitch = 0.9;
+  speechSynthesis.speak(u);
+}
+$("voice").onclick = () => { voiceOn = !voiceOn; $("voice").classList.toggle("on", voiceOn); if (!voiceOn) try { speechSynthesis.cancel(); } catch (e) {} };
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function note(t) { st.textContent = t; setTimeout(() => { st.textContent = "READY • ONLINE"; }, 5000); }
+function setupDict() {
+  $("mic").onclick = async () => { try { await dict.start(); } catch (e) { note("Microphone permission was denied."); } };
+  dict.onFinal(({ text }) => send(text));
+  dict.onState(({ state }) => $("mic").classList.toggle("rec", state === "listening"));
+}
+ready.then(() => { if (dict) setupDict(); else if (!SR) $("mic").style.display = "none"; else setupSR(); });
+function setupSR() {
+  const rec = new SR(); rec.interimResults = false; rec.lang = navigator.language || "en-IN";
+  rec.onerror = e => note(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Mic blocked. Allow microphone access in your browser." : "Didn’t catch that. Try again.");
+  rec.onresult = e => send(e.results[0][0].transcript);
+  rec.onend = () => $("mic").classList.remove("rec");
+  $("mic").onclick = () => { try { rec.start(); $("mic").classList.add("rec"); } catch (e) { rec.stop(); } };
+}
+try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js"); } catch (e) {}
+</script>
+</body>
+</html>
