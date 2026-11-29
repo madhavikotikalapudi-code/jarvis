@@ -1,5 +1,5 @@
 // Netlify Function (OpenRouter version). Keeps your key on the server.
-// Netlify > Site configuration > Environment variables:
+// Netlify > Keys and secrets:
 //   OPENROUTER_API_KEY = your OpenRouter key   (required)
 //   OPENROUTER_MODEL   = a model id from openrouter.ai/models (optional)
 
@@ -22,6 +22,11 @@ exports.handler = async (event) => {
     return reply(400, { error: "Please send a message." });
   }
 
+  const key = (process.env.OPENROUTER_API_KEY || "").trim();
+  if (!key) {
+    return reply(500, { error: "The server can't see OPENROUTER_API_KEY. Re-save it in Keys and secrets, then redeploy." });
+  }
+
   const system =
     "You are JARVIS, a sharp, calm, slightly witty AI assistant built by Jay Surya Nandan. " +
     "Be concise by default; go deeper when the question is hard, and reason clearly step by step when it helps. " +
@@ -34,7 +39,7 @@ exports.handler = async (event) => {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "authorization": "Bearer " + process.env.OPENROUTER_API_KEY,
+        "authorization": "Bearer " + key,
       },
       body: JSON.stringify({
         model: MODEL,
